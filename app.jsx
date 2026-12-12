@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./style.css";
 
-const QUESTION_TIME = 25;
+const QUESTION_TIME = 60;
 
 const rounds = [
   { name: "ROUND 01", start: 0, end: 7, code: "NEXUS25" },
@@ -172,23 +172,19 @@ const questions = [
     ],
     explanation: "The three identities are GitHub, OWASP ZAP and Apache NetBeans."
   },
+
+  // QUESTION 11 — NEW MATRIX PUZZLE
   {
-    type: "sudoku",
-    title: "SUDOKU — FINAL MATRIX",
-    question: "Find R7C7, R8C8 and R9C9. Enter the three digits in exact order.",
-    answer: "239",
+    type: "matrix",
+    title: "MATRIX CHALLENGE — MAGIC TOTAL",
+    question: "Fill in the four missing numbers. Use each digit from 1 to 9 only once. Every row and every column must have a total of 15. Enter the missing digits in row order.",
     grid: [
-      [5,3,4,6,7,8,9,1,2],
-      [6,7,2,1,9,5,3,4,8],
-      [1,9,8,3,4,2,5,6,7],
-      [8,5,9,7,6,1,4,2,3],
-      [4,2,6,8,5,3,7,9,1],
-      [7,1,3,9,2,4,8,5,6],
-      [9,6,1,5,3,7,2,8,4],
-      [2,8,7,4,1,9,6,3,5],
-      [3,4,5,2,8,6,1,7,9]
+      [8, 0, 6],
+      [0, 5, 0],
+      [4, 0, 2]
     ],
-    explanation: "The missing diagonal values are 2, 3 and 9."
+    answer: "1379",
+    explanation: "The completed matrix is 8, 1, 6 / 3, 5, 7 / 4, 9, 2. Every row and every column totals 15."
   },
   {
     type: "captcha",
@@ -232,13 +228,15 @@ const questions = [
     answer: ["fifo"],
     explanation: "FIFO can exhibit Belady's anomaly."
   },
+
+  // QUESTION 16 — BINARY SEARCH PICTURE CLUE
   {
     type: "join",
-    title: "PICTURE DECRYPTION — VIRTUALIZATION",
-    question: "Combine the visual clues to identify the computing technology.",
-    clues: ["🖥️", "📚"],
-    answer: ["virtualization"],
-    explanation: "Virtualization creates virtual versions of computing resources."
+    title: "PICTURE DECRYPTION — BINARY SEARCH",
+    question: "Combine the three picture clues in the correct order to identify the computer science concept.",
+    clues: ["🐝", "🦵", "🔍"],
+    answer: ["binary search", "binarysearch"],
+    explanation: "The bee and leg provide the sound-based picture clue, while the magnifying glass represents searching. The intended answer is Binary Search."
   },
   {
     type: "logic",
@@ -261,18 +259,30 @@ const questions = [
     answer: ["7"],
     explanation: "After deleting 4, the new root becomes 7."
   },
+
+  // QUESTION 20 — NEW ADVANCED DBMS QUESTION
   {
-    type: "technical",
-    title: "DATA STRUCTURE FINALE",
-    question: "What is the maximum number of nodes in a binary tree of height h (where root is at height 0)?",
-    answer: ["2^(h+1) - 1", "2^(h+1)-1"],
-    explanation: "A binary tree of height h has at most 2^(h+1) − 1 nodes."
+    type: "dbms",
+    title: "DATABASE QUERY — ADVANCED CHALLENGE",
+    question: "An Employee table contains the records shown below. Study the SQL query and determine how many departments will appear in the output.",
+    records: [
+      ["IT", "45000"],
+      ["IT", "32000"],
+      ["IT", "28000"],
+      ["HR", "40000"],
+      ["HR", "25000"],
+      ["Sales", "35000"],
+      ["Sales", "38000"]
+    ],
+    sql: "SELECT Department, COUNT(*)\nFROM Employee\nWHERE Salary > 30000\nGROUP BY Department\nHAVING COUNT(*) >= 2;",
+    answer: ["2"],
+    explanation: "IT has two employees earning more than 30000. Sales also has two. HR has only one. Therefore, two departments appear in the output."
   }
 ];
 
 const rules = [
   "There are 20 challenges divided into 3 rounds.",
-  "Every question has 25 seconds.",
+  "Every question has 60 seconds.",
   "The timer resets for every new question.",
   "Solve the image puzzle to reveal the next round password.",
   "Type the revealed password to unlock the next round.",
@@ -411,6 +421,121 @@ function LogoImage({ logo, index, total }) {
 }
 
 function Visual({ q }) {
+  if (q.type === "matrix") {
+    return (
+      <div className="visual-panel">
+        <div className="visual-label">3 × 3 MAGIC MATRIX</div>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(3, 1fr)",
+            width: "min(100%, 270px)",
+            aspectRatio: "1",
+            margin: "0 auto",
+            border: "3px solid #e8c5ff",
+            background: "rgba(10, 6, 18, .95)"
+          }}
+        >
+          {q.grid.flatMap((row, r) =>
+            row.map((cell, c) => (
+              <div
+                key={`${r}-${c}`}
+                style={{
+                  display: "grid",
+                  placeItems: "center",
+                  border: "1px solid rgba(214, 181, 238, .5)",
+                  color: cell === 0 ? "#ffd28c" : "#f8f0ff",
+                  background: cell === 0
+                    ? "rgba(176, 76, 236, .25)"
+                    : "transparent",
+                  font: "700 clamp(25px, 5vw, 38px) Orbitron, sans-serif",
+                  textShadow: cell === 0 ? "0 0 12px #d78aff" : "none"
+                }}
+              >
+                {cell === 0 ? "?" : cell}
+              </div>
+            ))
+          )}
+        </div>
+
+        <p style={{
+          marginTop: "15px",
+          color: "#ffd28c",
+          fontWeight: 700
+        }}>
+          ROW TOTAL = 15 | COLUMN TOTAL = 15
+        </p>
+      </div>
+    );
+  }
+
+  if (q.type === "dbms") {
+    return (
+      <div className="visual-panel">
+        <div className="visual-label">EMPLOYEE TABLE</div>
+
+        <div style={{ overflowX: "auto" }}>
+          <table style={{
+            width: "100%",
+            maxWidth: "440px",
+            margin: "0 auto 20px",
+            borderCollapse: "collapse",
+            color: "#f5efff",
+            fontSize: "15px"
+          }}>
+            <thead>
+              <tr>
+                {["Department", "Salary"].map(item => (
+                  <th key={item} style={{
+                    padding: "10px",
+                    border: "1px solid #9c70c7",
+                    color: "#ffd28c"
+                  }}>
+                    {item}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {q.records.map((record, i) => (
+                <tr key={i}>
+                  {record.map((value, j) => (
+                    <td key={j} style={{
+                      padding: "9px",
+                      border: "1px solid rgba(205,143,255,.3)"
+                    }}>
+                      {value}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="visual-label">SQL QUERY</div>
+        <pre style={{
+          width: "100%",
+          overflowX: "auto",
+          padding: "16px",
+          margin: "0 auto",
+          textAlign: "left",
+          whiteSpace: "pre-wrap",
+          overflowWrap: "anywhere",
+          color: "#e8c5ff",
+          background: "rgba(5,5,14,.85)",
+          border: "1px solid rgba(202,145,255,.4)",
+          borderRadius: "8px",
+          fontSize: "clamp(11px, 2vw, 14px)",
+          lineHeight: 1.7
+        }}>
+          {q.sql}
+        </pre>
+      </div>
+    );
+  }
+
   if (q.type === "sudoku") {
     return (
       <div className="visual-panel">
@@ -681,6 +806,7 @@ export default function App() {
   const [puzzleSolved, setPuzzleSolved] = useState(false);
 
   const currentQuestion = questions[questionIndex];
+
   const currentRound = rounds.find(
     round => questionIndex >= round.start && questionIndex < round.end
   ) || rounds[2];
@@ -689,7 +815,10 @@ export default function App() {
   const progress = ((questionIndex + 1) / questions.length) * 100;
 
   function formatTime(seconds) {
-    return `00:${String(seconds).padStart(2, "0")}`;
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+
+    return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
   }
 
   useEffect(() => {
@@ -779,6 +908,11 @@ export default function App() {
         points = 0.5;
         message = "PARTIALLY RIGHT +0.5";
       }
+    } else if (currentQuestion.type === "matrix") {
+      if (digitsOnly === currentQuestion.answer) {
+        points = 1;
+        message = "CORRECT ANSWER +1";
+      }
     } else if (currentQuestion.type === "logos") {
       const matched = currentQuestion.answerGroups.filter(group =>
         group.some(name => cleanAnswer.includes(normalize(name)))
@@ -856,7 +990,6 @@ export default function App() {
           <div className="brand-name">BRAIN BATTLE</div>
           <div className="brand-subtitle">INTER-COLLEGIATE IT CHALLENGE</div>
         </div>
-        <div className="jubilee">SILVER JUBILEE EDITION</div>
       </header>
 
       {screen === "home" && (
@@ -869,7 +1002,7 @@ export default function App() {
           <div className="hero-stats">
             <div><strong>20</strong><small>CHALLENGES</small></div>
             <div><strong>03</strong><small>ROUNDS</small></div>
-            <div><strong>25</strong><small>SECONDS / QUESTION</small></div>
+            <div><strong>60</strong><small>SECONDS / QUESTION</small></div>
           </div>
           <div className="entry-card">
             <label htmlFor="teamName">ENTER YOUR PARTICIPANT NAME</label>
@@ -948,7 +1081,7 @@ export default function App() {
             <div className={`timer ${timeLeft <= 5 ? "timer-danger" : ""}`}>
               <span>QUESTION TIME</span>
               <strong>{formatTime(timeLeft)}</strong>
-              <small>25 SECONDS</small>
+              <small>60 SECONDS</small>
             </div>
           </div>
 
@@ -1005,7 +1138,9 @@ export default function App() {
                   placeholder={
                     currentQuestion.type === "logos"
                       ? "Enter all logo names..."
-                      : "Type your answer..."
+                      : currentQuestion.type === "matrix"
+                        ? "Enter four missing digits in order..."
+                        : "Type your answer..."
                   }
                 />
               )}
