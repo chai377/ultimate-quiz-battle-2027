@@ -1837,3 +1837,14 @@ h2 span {
     font-size: 38px;
   }
 }
+.mcq-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.mcq-option input[type="radio"] {
+  flex: 0 0 auto;
+  margin: 0;
+}
