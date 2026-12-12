@@ -172,8 +172,6 @@ const questions = [
     ],
     explanation: "The three identities are GitHub, OWASP ZAP and Apache NetBeans."
   },
-
-  // QUESTION 11 — NEW MATRIX PUZZLE
   {
     type: "matrix",
     title: "MATRIX CHALLENGE — MAGIC TOTAL",
@@ -228,14 +226,12 @@ const questions = [
     answer: ["fifo"],
     explanation: "FIFO can exhibit Belady's anomaly."
   },
-
-  // QUESTION 16 — BINARY SEARCH PICTURE CLUE
   {
     type: "join",
     title: "PICTURE DECRYPTION — BINARY SEARCH",
     question: "Combine the three picture clues in the correct order to identify the computer science concept.",
     clues: ["🐝", "🦵", "🔍"],
-    answer: ["binary search", "binarysearch"],
+    answer: ["binary search"],
     explanation: "The bee and leg provide the sound-based picture clue, while the magnifying glass represents searching. The intended answer is Binary Search."
   },
   {
@@ -259,8 +255,6 @@ const questions = [
     answer: ["7"],
     explanation: "After deleting 4, the new root becomes 7."
   },
-
-  // QUESTION 20 — NEW ADVANCED DBMS QUESTION
   {
     type: "dbms",
     title: "DATABASE QUERY — ADVANCED CHALLENGE",
@@ -1124,8 +1118,7 @@ export default function App() {
                         disabled={submitted}
                         onChange={e => setSelectedOption(e.target.value)}
                       />
-                      <span>{String.fromCharCode(65 + i)}.</span>
-                      {option}
+                      <span>{option}</span>
                     </label>
                   ))}
                 </div>
